@@ -9,6 +9,29 @@ export type LicenseRow = {
 };
 export type AuditRow = { id: string; action: string; created_at: string; license_id: string | null; before_data: unknown; after_data: unknown; administrator_name: string };
 
+// Include released devices so releasing a slot does not erase activity history.
+export function lastActiveAt(activations: Activation[]): string | null {
+  let latest: string | null = null;
+  let latestTime = -Infinity;
+  for (const activation of activations) {
+    const time = Date.parse(activation.last_seen_at);
+    if (Number.isFinite(time) && time > latestTime) {
+      latest = activation.last_seen_at;
+      latestTime = time;
+    }
+  }
+  return latest;
+}
+
+export function formatLastActive(value: string | null, now: number): string {
+  if (!value || !Number.isFinite(Date.parse(value))) return "Never";
+  const seconds = Math.max(0, Math.floor((now - Date.parse(value)) / 1000));
+  if (seconds < 60) return "Just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+}
+
 export function effectiveStatus(license: LicenseRow, now = Date.now()) {
   if (license.state === "revoked") return "revoked" as const;
   if (!license.activated_at) return "unactivated" as const;
