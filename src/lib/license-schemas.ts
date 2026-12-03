@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dailySwitchLimitSchema } from "./switch-schemas";
 
 export const durationSchema = z.object({
   days: z.coerce.number().int().min(0).max(365000).default(0),
@@ -21,11 +22,12 @@ export const createLicenseSchema = z.object({
   amountPaid: z.coerce.number().min(0).max(9999999999).default(0),
   paymentReference: z.string().trim().max(120).default(""),
   deviceLimit: z.coerce.number().int().min(1).max(1000000).default(1),
+  dailySwitchLimit: dailySwitchLimitSchema.default(2),
 });
 
 export const updateCustomerSchema = createLicenseSchema
   .omit({ licenseType: true, duration: true, deviceLimit: true })
-  .extend({ licenseId: z.string().uuid() });
+  .extend({ licenseId: z.string().uuid(), dailySwitchLimit: dailySwitchLimitSchema.optional() });
 
 export const licenseActionSchema = z.object({
   licenseId: z.string().uuid(),

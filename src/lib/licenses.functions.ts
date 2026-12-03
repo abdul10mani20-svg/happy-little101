@@ -11,13 +11,16 @@ export const getAdminWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
-    const [{ data: licenses, error }, { data: audits }, { data: profiles }, { data: profile }] = await Promise.all([
+    const [{ data: licenses, error }, { data: audits }, { data: profiles }, { data: profile }, { data: usage, error: usageError }] = await Promise.all([
       context.supabase.from("licenses").select("*, customers(*), license_activations(*)").is("archived_at", null).order("created_at", { ascending: false }),
       context.supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
       context.supabase.from("admin_profiles").select("id, display_name"),
       context.supabase.from("admin_profiles").select("display_name").eq("id", context.userId).maybeSingle(),
+      context.supabase.rpc("admin_switch_usage"),
     ]);
     if (error) throw new Error("Unable to load licenses");
+    if (usageError) throw new Error("Unable to load switch usage");
+    const usageByLicense = new Map((usage ?? []).map((row: { license_id: string; switches_used_in_window: number }) => [row.license_id, Number(row.switches_used_in_window)]));
     const rows = (licenses ?? []).map((license: any) => {
       const activeDevices = (license.license_activations ?? []).filter((item: any) => !item.deactivated_at);
       return {
@@ -27,6 +30,7 @@ export const getAdminWorkspace = createServerFn({ method: "GET" })
         active_devices: activeDevices,
         active_device_count: activeDevices.length,
         active_device: activeDevices[0] ?? null,
+        switches_used_in_window: usageByLicense.get(license.id) ?? 0,
       };
     });
     const names = new Map((profiles ?? []).map((item: any) => [item.id, item.display_name]));
@@ -41,7 +45,7 @@ export const createLicense = createServerFn({ method: "POST" })
     await requireAdmin(context);
     const { encryptLicenseKey, generateLicenseKey, hashValue } = await import("./license-crypto.server");
     const key = generateLicenseKey();
-    const { data: id, error } = await context.supabase.rpc("admin_create_license", {
+    const { data: id, error } = await context.supabase.rpc("admin_create_license_with_switches", {
       _product_identifier: "browser-extension-core",
       _customer_name: data.customerName,
       _phone: data.phone,
@@ -57,6 +61,7 @@ export const createLicense = createServerFn({ method: "POST" })
       _payment_reference: data.paymentReference,
       _license_notes: data.licenseNotes,
       _device_limit: data.deviceLimit,
+      _daily_switch_limit: data.dailySwitchLimit,
     });
     if (error || !id) throw new Error(error?.message ?? "Unable to create license");
     return { id, licenseKey: key };
@@ -67,10 +72,11 @@ export const updateCustomer = createServerFn({ method: "POST" })
   .inputValidator((input) => updateCustomerSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
-    const { error } = await context.supabase.rpc("admin_update_customer", {
+    const { error } = await context.supabase.rpc(data.dailySwitchLimit === undefined ? "admin_update_customer" : "admin_update_customer_with_switches", {
       _license_id: data.licenseId, _name: data.customerName, _phone: data.phone,
       _email: data.email, _handle: data.handle, _notes: data.customerNotes,
       _amount_paid: data.amountPaid, _payment_reference: data.paymentReference, _license_notes: data.licenseNotes,
+      ...(data.dailySwitchLimit !== undefined ? { _daily_switch_limit: data.dailySwitchLimit } : {}),
     });
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -115,6 +121,16 @@ export const setDeviceLimit = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const resetSwitchCooldown = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => licenseIdSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { data: result, error } = await context.supabase.rpc("admin_reset_license_switches", { _license_id: data.licenseId });
+    if (error) throw new Error("Unable to reset switch cooldown");
+    return result as { ok: boolean; cleared_logs_count: number };
   });
 
 export const deleteLicense = createServerFn({ method: "POST" })

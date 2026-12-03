@@ -17,7 +17,13 @@ import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated.
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
 import { Route as AuthenticatedLicensesRouteImport } from './routes/_authenticated.licenses'
 import { Route as ApiPublicV1LicensesRouteImport } from './routes/api/public/v1/licenses'
+import { Route as ApiPublicV1AdminCreateLicenseRouteImport } from './routes/api/public/v1/admin/create-license'
+import { Route as ApiPublicV1AdminLicenseInfoRouteImport } from './routes/api/public/v1/admin/license-info'
+import { Route as ApiPublicV1AdminResetSwitchesRouteImport } from './routes/api/public/v1/admin/reset-switches'
 import { Route as ApiPublicV1LicenseVerifyRouteImport } from './routes/api/public/v1/license.verify'
+import { Route as ApiPublicV1LicensesConsumeSwitchRouteImport } from './routes/api/public/v1/licenses.consume-switch'
+import { Route as ApiPublicV1LicensesRollbackSwitchRouteImport } from './routes/api/public/v1/licenses.rollback-switch'
+import { Route as ApiPublicV1LicensesVerifyRouteImport } from './routes/api/public/v1/licenses.verify'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,11 +64,47 @@ const ApiPublicV1LicensesRoute = ApiPublicV1LicensesRouteImport.update({
   path: '/api/public/v1/licenses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1AdminCreateLicenseRoute =
+  ApiPublicV1AdminCreateLicenseRouteImport.update({
+    id: '/api/public/v1/admin/create-license',
+    path: '/api/public/v1/admin/create-license',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1AdminLicenseInfoRoute =
+  ApiPublicV1AdminLicenseInfoRouteImport.update({
+    id: '/api/public/v1/admin/license-info',
+    path: '/api/public/v1/admin/license-info',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1AdminResetSwitchesRoute =
+  ApiPublicV1AdminResetSwitchesRouteImport.update({
+    id: '/api/public/v1/admin/reset-switches',
+    path: '/api/public/v1/admin/reset-switches',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1LicenseVerifyRoute =
   ApiPublicV1LicenseVerifyRouteImport.update({
     id: '/api/public/v1/license/verify',
     path: '/api/public/v1/license/verify',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1LicensesConsumeSwitchRoute =
+  ApiPublicV1LicensesConsumeSwitchRouteImport.update({
+    id: '/consume-switch',
+    path: '/consume-switch',
+    getParentRoute: () => ApiPublicV1LicensesRoute,
+  } as any)
+const ApiPublicV1LicensesRollbackSwitchRoute =
+  ApiPublicV1LicensesRollbackSwitchRouteImport.update({
+    id: '/rollback-switch',
+    path: '/rollback-switch',
+    getParentRoute: () => ApiPublicV1LicensesRoute,
+  } as any)
+const ApiPublicV1LicensesVerifyRoute =
+  ApiPublicV1LicensesVerifyRouteImport.update({
+    id: '/verify',
+    path: '/verify',
+    getParentRoute: () => ApiPublicV1LicensesRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -72,8 +114,14 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/licenses': typeof AuthenticatedLicensesRoute
-  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRoute
+  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRouteWithChildren
+  '/api/public/v1/admin/create-license': typeof ApiPublicV1AdminCreateLicenseRoute
+  '/api/public/v1/admin/license-info': typeof ApiPublicV1AdminLicenseInfoRoute
+  '/api/public/v1/admin/reset-switches': typeof ApiPublicV1AdminResetSwitchesRoute
   '/api/public/v1/license/verify': typeof ApiPublicV1LicenseVerifyRoute
+  '/api/public/v1/licenses/consume-switch': typeof ApiPublicV1LicensesConsumeSwitchRoute
+  '/api/public/v1/licenses/rollback-switch': typeof ApiPublicV1LicensesRollbackSwitchRoute
+  '/api/public/v1/licenses/verify': typeof ApiPublicV1LicensesVerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,8 +130,14 @@ export interface FileRoutesByTo {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/licenses': typeof AuthenticatedLicensesRoute
-  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRoute
+  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRouteWithChildren
+  '/api/public/v1/admin/create-license': typeof ApiPublicV1AdminCreateLicenseRoute
+  '/api/public/v1/admin/license-info': typeof ApiPublicV1AdminLicenseInfoRoute
+  '/api/public/v1/admin/reset-switches': typeof ApiPublicV1AdminResetSwitchesRoute
   '/api/public/v1/license/verify': typeof ApiPublicV1LicenseVerifyRoute
+  '/api/public/v1/licenses/consume-switch': typeof ApiPublicV1LicensesConsumeSwitchRoute
+  '/api/public/v1/licenses/rollback-switch': typeof ApiPublicV1LicensesRollbackSwitchRoute
+  '/api/public/v1/licenses/verify': typeof ApiPublicV1LicensesVerifyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,8 +148,14 @@ export interface FileRoutesById {
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/licenses': typeof AuthenticatedLicensesRoute
-  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRoute
+  '/api/public/v1/licenses': typeof ApiPublicV1LicensesRouteWithChildren
+  '/api/public/v1/admin/create-license': typeof ApiPublicV1AdminCreateLicenseRoute
+  '/api/public/v1/admin/license-info': typeof ApiPublicV1AdminLicenseInfoRoute
+  '/api/public/v1/admin/reset-switches': typeof ApiPublicV1AdminResetSwitchesRoute
   '/api/public/v1/license/verify': typeof ApiPublicV1LicenseVerifyRoute
+  '/api/public/v1/licenses/consume-switch': typeof ApiPublicV1LicensesConsumeSwitchRoute
+  '/api/public/v1/licenses/rollback-switch': typeof ApiPublicV1LicensesRollbackSwitchRoute
+  '/api/public/v1/licenses/verify': typeof ApiPublicV1LicensesVerifyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,7 +167,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/licenses'
     | '/api/public/v1/licenses'
+    | '/api/public/v1/admin/create-license'
+    | '/api/public/v1/admin/license-info'
+    | '/api/public/v1/admin/reset-switches'
     | '/api/public/v1/license/verify'
+    | '/api/public/v1/licenses/consume-switch'
+    | '/api/public/v1/licenses/rollback-switch'
+    | '/api/public/v1/licenses/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,7 +183,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/licenses'
     | '/api/public/v1/licenses'
+    | '/api/public/v1/admin/create-license'
+    | '/api/public/v1/admin/license-info'
+    | '/api/public/v1/admin/reset-switches'
     | '/api/public/v1/license/verify'
+    | '/api/public/v1/licenses/consume-switch'
+    | '/api/public/v1/licenses/rollback-switch'
+    | '/api/public/v1/licenses/verify'
   id:
     | '__root__'
     | '/'
@@ -128,7 +200,13 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/licenses'
     | '/api/public/v1/licenses'
+    | '/api/public/v1/admin/create-license'
+    | '/api/public/v1/admin/license-info'
+    | '/api/public/v1/admin/reset-switches'
     | '/api/public/v1/license/verify'
+    | '/api/public/v1/licenses/consume-switch'
+    | '/api/public/v1/licenses/rollback-switch'
+    | '/api/public/v1/licenses/verify'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,7 +214,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ApiPublicV1LicensesRoute: typeof ApiPublicV1LicensesRoute
+  ApiPublicV1LicensesRoute: typeof ApiPublicV1LicensesRouteWithChildren
+  ApiPublicV1AdminCreateLicenseRoute: typeof ApiPublicV1AdminCreateLicenseRoute
+  ApiPublicV1AdminLicenseInfoRoute: typeof ApiPublicV1AdminLicenseInfoRoute
+  ApiPublicV1AdminResetSwitchesRoute: typeof ApiPublicV1AdminResetSwitchesRoute
   ApiPublicV1LicenseVerifyRoute: typeof ApiPublicV1LicenseVerifyRoute
 }
 
@@ -198,12 +279,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1LicensesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/admin/create-license': {
+      id: '/api/public/v1/admin/create-license'
+      path: '/api/public/v1/admin/create-license'
+      fullPath: '/api/public/v1/admin/create-license'
+      preLoaderRoute: typeof ApiPublicV1AdminCreateLicenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/admin/license-info': {
+      id: '/api/public/v1/admin/license-info'
+      path: '/api/public/v1/admin/license-info'
+      fullPath: '/api/public/v1/admin/license-info'
+      preLoaderRoute: typeof ApiPublicV1AdminLicenseInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/admin/reset-switches': {
+      id: '/api/public/v1/admin/reset-switches'
+      path: '/api/public/v1/admin/reset-switches'
+      fullPath: '/api/public/v1/admin/reset-switches'
+      preLoaderRoute: typeof ApiPublicV1AdminResetSwitchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/license/verify': {
       id: '/api/public/v1/license/verify'
       path: '/api/public/v1/license/verify'
       fullPath: '/api/public/v1/license/verify'
       preLoaderRoute: typeof ApiPublicV1LicenseVerifyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/licenses/consume-switch': {
+      id: '/api/public/v1/licenses/consume-switch'
+      path: '/consume-switch'
+      fullPath: '/api/public/v1/licenses/consume-switch'
+      preLoaderRoute: typeof ApiPublicV1LicensesConsumeSwitchRouteImport
+      parentRoute: typeof ApiPublicV1LicensesRoute
+    }
+    '/api/public/v1/licenses/rollback-switch': {
+      id: '/api/public/v1/licenses/rollback-switch'
+      path: '/rollback-switch'
+      fullPath: '/api/public/v1/licenses/rollback-switch'
+      preLoaderRoute: typeof ApiPublicV1LicensesRollbackSwitchRouteImport
+      parentRoute: typeof ApiPublicV1LicensesRoute
+    }
+    '/api/public/v1/licenses/verify': {
+      id: '/api/public/v1/licenses/verify'
+      path: '/verify'
+      fullPath: '/api/public/v1/licenses/verify'
+      preLoaderRoute: typeof ApiPublicV1LicensesVerifyRouteImport
+      parentRoute: typeof ApiPublicV1LicensesRoute
     }
   }
 }
@@ -223,12 +346,31 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicV1LicensesRouteChildren {
+  ApiPublicV1LicensesConsumeSwitchRoute: typeof ApiPublicV1LicensesConsumeSwitchRoute
+  ApiPublicV1LicensesRollbackSwitchRoute: typeof ApiPublicV1LicensesRollbackSwitchRoute
+  ApiPublicV1LicensesVerifyRoute: typeof ApiPublicV1LicensesVerifyRoute
+}
+
+const ApiPublicV1LicensesRouteChildren: ApiPublicV1LicensesRouteChildren = {
+  ApiPublicV1LicensesConsumeSwitchRoute: ApiPublicV1LicensesConsumeSwitchRoute,
+  ApiPublicV1LicensesRollbackSwitchRoute:
+    ApiPublicV1LicensesRollbackSwitchRoute,
+  ApiPublicV1LicensesVerifyRoute: ApiPublicV1LicensesVerifyRoute,
+}
+
+const ApiPublicV1LicensesRouteWithChildren =
+  ApiPublicV1LicensesRoute._addFileChildren(ApiPublicV1LicensesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ApiPublicV1LicensesRoute: ApiPublicV1LicensesRoute,
+  ApiPublicV1LicensesRoute: ApiPublicV1LicensesRouteWithChildren,
+  ApiPublicV1AdminCreateLicenseRoute: ApiPublicV1AdminCreateLicenseRoute,
+  ApiPublicV1AdminLicenseInfoRoute: ApiPublicV1AdminLicenseInfoRoute,
+  ApiPublicV1AdminResetSwitchesRoute: ApiPublicV1AdminResetSwitchesRoute,
   ApiPublicV1LicenseVerifyRoute: ApiPublicV1LicenseVerifyRoute,
 }
 export const routeTree = rootRouteImport

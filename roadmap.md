@@ -1,7 +1,7 @@
-# Production readiness verification
+# Rolling switch allowance
 
-- [x] Inspect deployed product, RLS, grants, policies, and function definitions
-- [x] Audit source, migrations, API behavior, rate limiting, and audit paths
-- [x] Run safe live authorization and API tests
-- [x] Apply and re-verify only demonstrated defects
-- [x] Produce PASS LIVE / PASS SOURCE / FAIL report with limitations
+- [ ] Add atomic rolling-window quota storage and secured database functions
+- [ ] Add verification, consumption, rollback and M2M admin endpoints
+- [ ] Add create/edit allowance fields, usage display and cooldown reset
+- [ ] Verify quota, authorization, concurrency and existing license actions
+- [ ] Configure shared admin/Worker secret (requires secure user entry)

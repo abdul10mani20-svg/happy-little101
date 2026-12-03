@@ -71,6 +71,20 @@
       "when": 1794328150414,
       "tag": "0009_flexible_device_limit_and_expiration",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796292917969,
+      "tag": "0010_rolling_license_switches",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796292949837,
+      "tag": "0011_machine_switch_attribution",
+      "breakpoints": true
     }
   ]
 }

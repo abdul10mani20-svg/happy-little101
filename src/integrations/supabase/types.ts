@@ -21,6 +21,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -46,6 +47,7 @@ export type Database = {
           ok: boolean
           product_ok: boolean
         }
+        ComputedFields: never
         Insert: {
           api_ok: boolean
           checked_at?: string
@@ -78,6 +80,7 @@ export type Database = {
           id: string
           license_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["audit_action"]
           administrator_id?: string | null
@@ -117,6 +120,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -149,6 +153,7 @@ export type Database = {
           license_id: string
           product_identifier: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string
           deactivated_at?: string | null
@@ -177,6 +182,42 @@ export type Database = {
           },
         ]
       }
+      license_switch_logs: {
+        Row: {
+          account_email: string | null
+          device_id: string | null
+          id: string
+          license_id: string
+          license_key: string
+          switched_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_email?: string | null
+          device_id?: string | null
+          id?: string
+          license_id: string
+          license_key: string
+          switched_at?: string
+        }
+        Update: {
+          account_email?: string | null
+          device_id?: string | null
+          id?: string
+          license_id?: string
+          license_key?: string
+          switched_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "license_switch_logs_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       licenses: {
         Row: {
           activated_at: string | null
@@ -185,6 +226,7 @@ export type Database = {
           created_at: string
           created_by: string
           customer_id: string
+          daily_switch_limit: number | null
           device_limit: number
           duration_seconds: number
           expires_at: string | null
@@ -200,6 +242,7 @@ export type Database = {
           state: Database["public"]["Enums"]["license_state"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           amount_paid?: number | null
@@ -207,6 +250,7 @@ export type Database = {
           created_at?: string
           created_by: string
           customer_id: string
+          daily_switch_limit?: number | null
           device_limit?: number
           duration_seconds: number
           expires_at?: string | null
@@ -229,6 +273,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           customer_id?: string
+          daily_switch_limit?: number | null
           device_limit?: number
           duration_seconds?: number
           expires_at?: string | null
@@ -268,6 +313,7 @@ export type Database = {
           identifier: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -289,6 +335,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -309,6 +356,7 @@ export type Database = {
           bucket_key: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           bucket_key: string
@@ -350,10 +398,35 @@ export type Database = {
         }
         Returns: string
       }
+      admin_create_license_with_switches: {
+        Args: {
+          _amount_paid: number
+          _customer_name: string
+          _customer_notes: string
+          _daily_switch_limit?: number
+          _device_limit: number
+          _duration_seconds: number
+          _email: string
+          _handle: string
+          _key_ciphertext: string
+          _key_hash: string
+          _key_preview: string
+          _license_notes: string
+          _license_type: Database["public"]["Enums"]["license_type"]
+          _payment_reference: string
+          _phone: string
+          _product_identifier: string
+        }
+        Returns: string
+      }
       admin_delete_license: { Args: { _license_id: string }; Returns: Json }
       admin_delete_licenses_bulk: { Args: { _scope: string }; Returns: Json }
       admin_license_action: {
         Args: { _action: string; _license_id: string; _seconds?: number }
+        Returns: Json
+      }
+      admin_reset_license_switches: {
+        Args: { _license_id: string }
         Returns: Json
       }
       admin_reveal_license_key: {
@@ -364,9 +437,35 @@ export type Database = {
         Args: { _device_limit: number; _license_id: string }
         Returns: Json
       }
+      admin_set_switch_limit: {
+        Args: { _license_id: string; _limit: number }
+        Returns: undefined
+      }
+      admin_switch_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          license_id: string
+          switches_used_in_window: number
+        }[]
+      }
       admin_update_customer: {
         Args: {
           _amount_paid: number
+          _email: string
+          _handle: string
+          _license_id: string
+          _license_notes: string
+          _name: string
+          _notes: string
+          _payment_reference: string
+          _phone: string
+        }
+        Returns: undefined
+      }
+      admin_update_customer_with_switches: {
+        Args: {
+          _amount_paid: number
+          _daily_switch_limit: number
           _email: string
           _handle: string
           _license_id: string
@@ -386,6 +485,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      license_switch_quota: { Args: { _license_id: string }; Returns: Json }
+      machine_create_license: {
+        Args: {
+          _customer_name: string
+          _daily_switch_limit: number
+          _duration_seconds: number
+          _key_ciphertext: string
+          _key_hash: string
+          _key_preview: string
+          _plan: Database["public"]["Enums"]["license_type"]
+        }
+        Returns: string
+      }
+      machine_license_info: {
+        Args: { _key_hash: string; _reset?: boolean }
+        Returns: Json
+      }
       public_license_operation: {
         Args: {
           _bucket_key: string
@@ -393,6 +509,29 @@ export type Database = {
           _key_hash: string
           _operation: string
           _product_identifier: string
+        }
+        Returns: Json
+      }
+      reset_license_switches: {
+        Args: { _administrator_id?: string; _license_id: string }
+        Returns: Json
+      }
+      worker_license_switch: {
+        Args: {
+          _account_email?: string
+          _bucket_key: string
+          _device_hash: string
+          _key_hash: string
+          _operation: string
+        }
+        Returns: Json
+      }
+      worker_rollback_switch: {
+        Args: {
+          _account_email: string
+          _bucket_key: string
+          _device_hash?: string
+          _key_hash: string
         }
         Returns: Json
       }
