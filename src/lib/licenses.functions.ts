@@ -61,7 +61,7 @@ export const createLicense = createServerFn({ method: "POST" })
       _payment_reference: data.paymentReference,
       _license_notes: data.licenseNotes,
       _device_limit: data.deviceLimit,
-      _daily_switch_limit: data.dailySwitchLimit,
+      _daily_switch_limit: data.dailySwitchLimit as number, // null = unlimited; generated types omit SQL nullability
     });
     if (error || !id) throw new Error(error?.message ?? "Unable to create license");
     return { id, licenseKey: key };

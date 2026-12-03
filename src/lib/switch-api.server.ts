@@ -59,7 +59,7 @@ export async function handleMachineRequest(request: Request, operation: "info" |
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data, error } = await supabaseAdmin.rpc("machine_create_license", {
         _customer_name: parsed.data.customer_name, _plan: parsed.data.plan,
-        _duration_seconds: parsed.data.duration_days * 86400, _daily_switch_limit: parsed.data.daily_switch_limit,
+        _duration_seconds: parsed.data.duration_days * 86400, _daily_switch_limit: parsed.data.daily_switch_limit as number,
         _key_hash: hashValue(key), _key_ciphertext: ciphertext, _key_preview: `${key.slice(0, 9)}••••${key.slice(-5)}`,
       });
       if (error || !data) return switchJson({ ok: false, error: "unable_to_create_license" }, 503);
