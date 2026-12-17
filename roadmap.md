@@ -7,7 +7,7 @@
 - [x] Restore the four supplied keys as User 1-4 (placeholders: paid, 1 year from first activation, 1 device, 2 switches; not yet activated)
 - [x] Connect browser sign-in, authenticated server calls and all licensing endpoints to the destination together
 - [x] Verify licensing endpoints and desktop/mobile sign-in page against the destination
-- [ ] Publish to the existing URL and confirm the live licensing check
+- [x] Publish to the existing URL and confirm the live licensing check
 - [ ] Owner creates the first administrator account on the live site (waits on the owner; needs email confirmation)
 
 Preserve the original database, LICENSE_ENCRYPTION_KEY and ADMIN_API_KEY.
