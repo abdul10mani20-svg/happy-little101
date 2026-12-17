@@ -8,7 +8,7 @@
 - [x] Connect browser sign-in, authenticated server calls and all licensing endpoints to the destination together
 - [x] Verify licensing endpoints and desktop/mobile sign-in page against the destination
 - [x] Publish to the existing URL and confirm the live licensing check
-- [ ] Owner creates the first administrator account on the live site (waits on the owner; needs email confirmation)
+- [x] First administrator account set up and verified signing in on the live site
 
 Preserve the original database, LICENSE_ENCRYPTION_KEY and ADMIN_API_KEY.
 
