@@ -2,9 +2,9 @@
 
 ## External database migration
 
-- [ ] Establish an authenticated connection to the destination database (blocked: saved DATABASE_URL was rejected, including after secure replacement)
-- [ ] Apply the existing schema to the destination through a supported migration path
-- [ ] Restore the four supplied keys as User 1–4 without inventing original expiration dates or device bindings
+- [x] Establish an authenticated connection to the destination database (verified on port 6543; password punctuation handled in memory without changing secrets)
+- [ ] Apply the existing schema to the destination through a supported migration path (blocked: available migration tool targets Lovable Cloud, not the external destination; external SQL Editor execution is required)
+- [ ] Restore the four supplied keys as User 1–4 without inventing original expiration dates or device bindings (awaits destination schema and license duration/device-limit choices)
 - [ ] Connect browser sign-in, authenticated server calls and all licensing endpoints to the destination together
 - [ ] Verify desktop/mobile sign-in, licensing and switch protections, then publish to the existing URL
 
