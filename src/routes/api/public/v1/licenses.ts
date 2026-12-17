@@ -1,16 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 import { validationRequestSchema } from "@/lib/license-schemas";
-import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/api/public/v1/licenses")({
   server: { handlers: { POST: async ({ request }) => {
     const parsed = validationRequestSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return Response.json({ valid: false, status: "invalid_request" }, { status: 400 });
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-    if (!url || !key) return Response.json({ valid: false, status: "unavailable" }, { status: 503 });
-    const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { backendAdmin } = await import("@/lib/backend.server");
+    let client: ReturnType<typeof backendAdmin>;
+    try { client = backendAdmin(); } catch { return Response.json({ valid: false, status: "unavailable" }, { status: 503 }); }
     const { hashValue } = await import("@/lib/license-crypto.server");
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
     const { data, error } = await client.rpc("public_license_operation", {

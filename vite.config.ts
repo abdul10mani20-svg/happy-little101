@@ -8,10 +8,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// The Cloud URL and publishable key are public values. Preview builds receive them through
-// VITE_*/server-style environment variables, but the publish builder does not always provide
-// them, which previously shipped a bundle that could not initialise the client at all.
-// supabase.public.json is a committed, non-secret fallback so every build has them.
+// The website's accounts and data live in the owner's external project. Its URL and publishable
+// key are public values kept in supabase.public.json, and they deliberately win over the
+// platform's Cloud variables so the browser always talks to the same database as the server.
 function publicCloudConfig() {
   try {
     const path = fileURLToPath(new URL("./supabase.public.json", import.meta.url));
@@ -23,11 +22,11 @@ function publicCloudConfig() {
 
 const fallback = publicCloudConfig();
 const publicCloudUrl =
-  process.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? fallback.url;
+  fallback.url ?? process.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"];
 const publicCloudKey =
+  fallback.publishableKey ??
   process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
-  process.env["SUPABASE_PUBLISHABLE_KEY"] ??
-  fallback.publishableKey;
+  process.env["SUPABASE_PUBLISHABLE_KEY"];
 
 export default defineConfig({
   vite: {

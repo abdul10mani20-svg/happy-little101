@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { switchJson } from "./switch-http";
 import { machineCreateLicenseSchema, machineLicenseKeySchema, switchConsumeSchema, switchResponseStatus, switchRollbackSchema, switchVerifySchema } from "./switch-schemas";
 import { encryptLicenseKey, generateLicenseKey, hashValue } from "./license-crypto.server";
+import { backendAdmin } from "./backend.server";
 
 export function adminKeyMatches(provided: string | null, expected: string | undefined) {
   if (!provided || !expected || expected.length < 32) return false;
@@ -34,7 +35,7 @@ export async function handleSwitchRequest(request: Request, operation: "verify" 
     const keyHash = hashValue(key);
     const bucket = hashValue(`${request.headers.get("cf-connecting-ip") ?? "unknown"}:${key.slice(0, 9)}`);
     // The validated license key authorizes verification; the shared Worker key authorizes mutations.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = backendAdmin();
     const response = operation === "rollback"
       ? await supabaseAdmin.rpc("worker_rollback_switch", { _key_hash: keyHash, _account_email: account ?? "", _bucket_key: bucket, ...(device ? { _device_hash: hashValue(device) } : {}) })
       : await supabaseAdmin.rpc("worker_license_switch", { _operation: operation, _key_hash: keyHash, _device_hash: hashValue(device ?? ""), _bucket_key: bucket, ...(account ? { _account_email: account } : {}) });
@@ -56,7 +57,7 @@ export async function handleMachineRequest(request: Request, operation: "info" |
       if (!parsed.success) return switchJson({ ok: false, error: "invalid_request" }, 400);
       const key = generateLicenseKey();
       const ciphertext = encryptLicenseKey(key);
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const supabaseAdmin = backendAdmin();
       const { data, error } = await supabaseAdmin.rpc("machine_create_license", {
         _customer_name: parsed.data.customer_name, _plan: parsed.data.plan,
         _duration_seconds: parsed.data.duration_days * 86400, _daily_switch_limit: parsed.data.daily_switch_limit as number,
@@ -67,7 +68,7 @@ export async function handleMachineRequest(request: Request, operation: "info" |
     }
     const parsed = machineLicenseKeySchema.safeParse(input);
     if (!parsed.success) return switchJson({ ok: false, error: "invalid_request" }, 400);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabaseAdmin = backendAdmin();
     const { data, error } = await supabaseAdmin.rpc("machine_license_info", { _key_hash: hashValue(parsed.data.license_key), _reset: operation === "reset" });
     if (error || !data) return switchJson({ ok: false, error: "unavailable" }, 503);
     const result = data as SwitchResult;

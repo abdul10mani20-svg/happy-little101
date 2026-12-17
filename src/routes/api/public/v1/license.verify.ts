@@ -3,8 +3,6 @@
 // Add this file to happy-little101-main/src/routes/api/public/v1/license.verify.ts
 
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 
 // Old format the extension sends:
 // { license_key, session_id, session_token, device_id, deviceId, heartbeat, extension_version }
@@ -38,18 +36,14 @@ export const Route = createFileRoute("/api/public/v1/license/verify")({
           );
         }
 
-        const url = process.env["SUPABASE_URL"];
-        const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-        if (!url || !key) {
+        const { backendAdmin } = await import("@/lib/backend.server");
+        let client: ReturnType<typeof backendAdmin>;
+        try { client = backendAdmin(); } catch {
           return Response.json(
             { ok: false, valid: false, reason: "server_error", message: "Server not configured" },
             { status: 503 }
           );
         }
-
-        const client = createClient<Database>(url, key, {
-          auth: { persistSession: false, autoRefreshToken: false },
-        });
 
         const { hashValue } = await import("@/lib/license-crypto.server");
         const ip = request.headers.get("cf-connecting-ip") ?? "unknown";

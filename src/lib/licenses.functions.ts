@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireBackendAuth } from "./backend-auth";
 import { bulkDeleteSchema, changeTimeSchema, createLicenseSchema, deviceLimitSchema, durationToSeconds, licenseActionSchema, licenseIdSchema, updateCustomerSchema } from "./license-schemas";
 
 async function requireAdmin(context: { supabase: any; userId: string }) {
@@ -8,7 +8,7 @@ async function requireAdmin(context: { supabase: any; userId: string }) {
 }
 
 export const getAdminWorkspace = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
     const [{ data: licenses, error }, { data: audits }, { data: profiles }, { data: profile }, { data: usage, error: usageError }] = await Promise.all([
@@ -39,7 +39,7 @@ export const getAdminWorkspace = createServerFn({ method: "GET" })
   });
 
 export const createLicense = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => createLicenseSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -68,7 +68,7 @@ export const createLicense = createServerFn({ method: "POST" })
   });
 
 export const updateCustomer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => updateCustomerSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -83,7 +83,7 @@ export const updateCustomer = createServerFn({ method: "POST" })
   });
 
 export const performLicenseAction = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => licenseActionSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -97,7 +97,7 @@ export const performLicenseAction = createServerFn({ method: "POST" })
   });
 
 export const changeLicenseTime = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => changeTimeSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -111,7 +111,7 @@ export const changeLicenseTime = createServerFn({ method: "POST" })
   });
 
 export const setDeviceLimit = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => deviceLimitSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -124,7 +124,7 @@ export const setDeviceLimit = createServerFn({ method: "POST" })
   });
 
 export const resetSwitchCooldown = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => licenseIdSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -134,7 +134,7 @@ export const resetSwitchCooldown = createServerFn({ method: "POST" })
   });
 
 export const deleteLicense = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => licenseIdSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -144,7 +144,7 @@ export const deleteLicense = createServerFn({ method: "POST" })
   });
 
 export const bulkDeleteLicenses = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => bulkDeleteSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -154,7 +154,7 @@ export const bulkDeleteLicenses = createServerFn({ method: "POST" })
   });
 
 export const revealLicenseKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .inputValidator((input) => licenseIdSchema.parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -169,7 +169,7 @@ export const revealLicenseKey = createServerFn({ method: "POST" })
     }
   });
 export const checkLicensingApiHealth = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
     const { getRequest } = await import("@tanstack/react-start/server");
@@ -197,7 +197,7 @@ export const checkLicensingApiHealth = createServerFn({ method: "GET" })
   });
 
 export const getApiHealthHistory = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBackendAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
     const { data, error } = await context.supabase.from("api_health_checks").select("id, checked_at, ok, latency_ms, detail").order("checked_at", { ascending: false }).limit(50);
